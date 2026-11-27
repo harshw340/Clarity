@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Clarity — Intelligent answers. Continuous improvement.</title>
+  <meta name="description" content="Clarity is an adaptive AI assistant that learns from your feedback.">
+  <meta name="theme-color" content="#0a0e1f">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link id="hljs-theme" rel="stylesheet" href="/static/vendor/hljs-dark.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="sidebar-head">
+      <a class="brand" href="#/" aria-label="Clarity home">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo-mark"/></svg>
+        <span class="brand-name">Clarity</span>
+      </a>
+      <button class="icon-btn only-mobile" id="sidebar-close" aria-label="Close sidebar"></button>
+    </div>
+    <button class="btn btn-primary btn-new" id="new-chat"><span class="ico" data-icon="plus"></span>New chat<kbd class="kbd">⇧⌘O</kbd></button>
+    <div class="search-box">
+      <span class="ico" data-icon="search"></span>
+      <input id="conv-search" type="search" placeholder="Search conversations" aria-label="Search conversations" autocomplete="off">
+    </div>
+    <nav class="side-nav" aria-label="Sections">
+      <a class="nav-item" href="#/best" id="nav-best"><span class="ico" data-icon="star"></span><span>Best Answers</span><span class="badge" id="best-count" hidden>0</span></a>
+      <a class="nav-item" href="#/analytics" id="nav-analytics"><span class="ico" data-icon="chart"></span><span>Learning Analytics</span></a>
+    </nav>
+    <div class="side-scroll" id="side-scroll">
+      <section id="sec-pinned" hidden><h3 class="side-title"><span class="ico" data-icon="pin"></span>Pinned</h3><ul class="conv-list" id="list-pinned"></ul></section>
+      <section id="sec-results" hidden><h3 class="side-title">Search results</h3><ul class="conv-list" id="list-results"></ul></section>
+      <section id="sec-recent"><div id="list-recent"></div></section>
+      <section id="sec-saved" hidden><h3 class="side-title"><span class="ico" data-icon="star"></span>Saved Best Answers</h3><ul class="saved-list" id="list-saved"></ul><a class="side-link" href="#/best">View all →</a></section>
+      <p class="side-empty" id="side-empty" hidden>No conversations yet.<br>Start one with “New chat”.</p>
+    </div>
+    <div class="sidebar-foot">
+      <button class="profile-btn" id="profile-btn" aria-haspopup="menu">
+        <span class="avatar" id="avatar">G</span>
+        <span class="profile-text"><strong id="profile-name">Guest</strong><small>Local workspace</small></span>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="Theme" title="Theme"></button>
+      <button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings"></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menu-btn" aria-label="Open sidebar"></button>
+      <div class="topbar-title" id="topbar-title"><span id="title-text">New chat</span></div>
+      <div class="topbar-spacer"></div>
+      <button class="pill pill-demo" id="demo-pill" hidden title="No AI service is configured">Demo mode</button>
+      <button class="icon-btn" id="conv-menu-btn" aria-label="Conversation options" hidden></button>
+    </header>
+
+    <section class="view view-chat" id="view-chat">
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat-inner" id="chat-inner">
+          <div class="welcome" id="welcome">
+            <div class="welcome-orb" aria-hidden="true"></div>
+            <svg class="welcome-logo" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo-mark"/></svg>
+            <h1>Hello! How can I help you today?</h1>
+            <p class="welcome-sub">Ask anything. Explore ideas. Find better answers.</p>
+            <div class="prompt-grid" id="prompt-grid"></div>
+          </div>
+          <div class="thread" id="thread"></div>
+        </div>
+      </div>
+      <button class="scroll-down" id="scroll-down" aria-label="Scroll to latest" hidden></button>
+      <form class="composer-wrap" id="composer" autocomplete="off">
+        <div class="composer">
+          <div class="attach-chips" id="attach-chips"></div>
+          <textarea id="input" rows="1" placeholder="Message Clarity…" aria-label="Message" maxlength="12000"></textarea>
+          <div class="composer-row">
+            <input type="file" id="file-input" hidden>
+            <button type="button" class="icon-btn" id="attach-btn" aria-label="Attach a file" title="Attach a file (text, code, PDF, Word)"></button>
+            <button type="button" class="chip-btn" id="research-btn" aria-haspopup="menu" title="Web research mode"><span class="ico" data-icon="globe"></span><span id="research-label">Research: Auto</span></button>
+            <span class="composer-hint">Enter to send · Shift+Enter for new line</span>
+            <button type="submit" class="send-btn" id="send-btn" aria-label="Send message"></button>
+          </div>
+        </div>
+        <p class="disclaimer">Clarity can make mistakes. Check important information.</p>
+      </form>
+    </section>
+
+    <section class="view view-best" id="view-best" hidden></section>
+    <section class="view view-analytics" id="view-analytics" hidden></section>
+  </main>
+</div>
+
+<div id="popover-root"></div>
+<div id="modal-root"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<!-- Shared SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b6bff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+    <symbol id="logo-mark" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="9" fill="url(#g-brand)"/>
+      <path d="M21.2 10.6A7.8 7.8 0 1 0 21.2 21.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="21.4" cy="16" r="2.3" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="/static/vendor/marked.js"></script>
+<script src="/static/vendor/purify.min.js"></script>
+<script src="/static/vendor/highlight.min.js"></script>
+<script src="/static/vendor/chart.min.js"></script>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
